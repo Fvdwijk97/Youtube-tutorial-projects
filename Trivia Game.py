@@ -7,36 +7,38 @@
 # Tell the user their score
 
 import random
+import requests
 
-questions = {
-    "Wat is het keywoord om een functie te definiëren in Python?": "def",
-    "Welk datatype wordt gebruikt om de waardes True en/of False in te bewaren?": "boolean",
-    "Welk symbool wordt gebruikt om comments te kunnen plaatsen in Python?": "#",
-    "Welke functie wordt gebruikt om input van de gebruiker te vragen?": "input()",
-    "Met welk woord start je een for-loop in Python?": "for",
-    "Wat is de output van Python voor 2 ** 3?": "8",
-    "Welk keywoord wordt gebruikt om een module te importeren in Python?": "import",
-    "Welke functie toont het aantal karakters in een string in the output?": "len()",
-    "Wat is het resultaat van 10 // 3 in Python?": "3"
-}
+# API call
+API_url = "https://opentdb.com/api.php?amount=10&category=17&difficulty=easy&type=multiple"
+response = requests.get(API_url)
+data = response.json()
 
-def python_trivia_game():
-    questions_list = list(questions.keys())
-    total_questions = 5
-    score = 0
+# Score definieren
+score = 0
+total_questions = 0
 
-    selected_questions = random.sample(questions_list, total_questions)
+# Loop door vragen
+for item in data["results"]:
+    question = item["question"]
+    correct = item["correct_answer"]
+    incorrect = item["incorrect_answers"]
+    options = [correct] + incorrect
+    random.shuffle(options)
 
-    for idx, question in enumerate(selected_questions):
-        print(f"{idx + 1}. {question}")
-        user_answer = input("Your answer: ").lower().strip()
-        correct_answer = questions[question]
+    print(question)
+    for idx, option in enumerate(options):
+        print(f"{idx + 1}. {option}")
+    user_answer = input("Wat is your answer?: ")
+    if user_answer == correct:
+        print("Correct!\n")
+        score += 1
+        total_questions += 1
+    else:
+        print(f"Incorrect, the correct answer is: {correct}\n")
+        total_questions += 1
 
-        if user_answer == correct_answer.lower():
-            print("Correct!\n")
-            score += 1
-        else:
-            print(f"Wrong. The correct answer is: {correct_answer}.\n")
-    print(f"Je score is: {score} van de {total_questions}")
+# Totale score berekenen
+print(f"Your total score is: {score}/{total_questions}")
 
-python_trivia_game()
+
